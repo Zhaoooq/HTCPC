@@ -11,7 +11,6 @@
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -128,44 +127,6 @@ protected:
         return QObject::eventFilter(watched, event);
     }
 };
-
-QPixmap loadHeaderLogo() {
-    QPixmap pixmap;
-    QString appDir = QCoreApplication::applicationDirPath();
-    if (pixmap.isNull()) pixmap.load(":/ui/research_group_header.png");
-    if (pixmap.isNull()) pixmap.load(appDir + "/research_group_header.png");
-    if (pixmap.isNull()) pixmap.load(appDir + "/assets/research_group_header.png");
-    if (pixmap.isNull()) pixmap.load("/home/pi/Desktop/HTCPC/research_group_header.png");
-    return pixmap;
-}
-
-QPixmap cropWhiteLogoMargins(const QPixmap& source) {
-    if (source.isNull()) return source;
-
-    const QImage image = source.toImage();
-    int left = image.width();
-    int top = image.height();
-    int right = -1;
-    int bottom = -1;
-
-    for (int y = 0; y < image.height(); ++y) {
-        for (int x = 0; x < image.width(); ++x) {
-            const QColor color = image.pixelColor(x, y);
-            const bool visible = color.alpha() >= 16 &&
-                                 (color.red() < 245 || color.green() < 245 || color.blue() < 245);
-            if (!visible) continue;
-            left = qMin(left, x);
-            top = qMin(top, y);
-            right = qMax(right, x);
-            bottom = qMax(bottom, y);
-        }
-    }
-
-    if (right < left || bottom < top) return source;
-    const QRect contentBounds(left, top, right - left + 1, bottom - top + 1);
-    const QRect paddedBounds = contentBounds.adjusted(-12, -12, 12, 12).intersected(image.rect());
-    return source.copy(paddedBounds);
-}
 
 QIcon createPowerIcon() {
     QPixmap pixmap(56, 56);
@@ -288,21 +249,8 @@ MainWindowUi buildMainWindow(QApplication& app,
     QHBoxLayout *headerLayout = new QHBoxLayout(headerFrame);
     headerLayout->setContentsMargins(14, 0, 14, 0);
 
-    QLabel *lblLogo = new QLabel();
-    QPixmap logoPixmap = cropWhiteLogoMargins(loadHeaderLogo());
-    if (!logoPixmap.isNull()) {
-        lblLogo->setPixmap(logoPixmap.scaled(QSize(260, 46), Qt::KeepAspectRatio,
-                                             Qt::SmoothTransformation));
-        lblLogo->setStyleSheet("background: transparent; border: none;");
-    } else {
-        lblLogo->setText("北京航空航天大学");
-        lblLogo->setStyleSheet("color: #005bac; font-size: 24px; font-weight: bold;");
-    }
-    lblLogo->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
-    headerLayout->addWidget(lblLogo);
-
-    QLabel *lblPlatformTitle = new QLabel(" | 高温凝结核粒子计数器");
-    lblPlatformTitle->setStyleSheet("color: #005bac; font-size: 24px; font-weight: bold; background: transparent; border: none;");
+    QLabel *lblPlatformTitle = new QLabel("高温凝结核粒子计数器");
+    lblPlatformTitle->setStyleSheet("color: #005bac; font-size: 32px; font-weight: bold; background: transparent; border: none;");
     headerLayout->addWidget(lblPlatformTitle);
     headerLayout->addStretch();
 
